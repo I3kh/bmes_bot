@@ -9,13 +9,19 @@ async def cb_courses_info(call: CallbackQuery) -> None:
     """Kurslar umumiy ma'lumoti handleri."""
     await call.answer()
     text = (
-        "📚 <b>BM English School Kurslari</b>\n\n"
-        "🏛 <b>British Council Rasmiy Hamkor Markazi</b>\n\n"
-        "🎓 <b>SAT Academy:</b> Sarvar Nurmirzayev (SAT 1560) va Yodgor Ashiraliyev (1530) intensiv kursi.\n\n"
-        "🎯 <b>IELTS Expertise:</b> Asliddin Ismoilov (IELTS 8.5) va Ulug'bek Sultonov (IELTS 8.0) mualliflik darslari.\n\n"
-        "📖 <b>CEFR Grammar:</b> Ulug'bek Sultonov (CEFR 71 ball) bilan grammatika poydevori va C1 tayyorgarlik.\n\n"
-        "🎁 <i>1-dars va Darajani aniqlash testi to'liq BEPUL!</i>\n\n"
-        "Batafsil ma'lumot olish uchun quyidagi tugmalardan birini bosing:"
+        "📚 <b>BM English School Intensiv Kurslari</b>\n\n"
+        "🏛 <b>British Council Rasmiy Hamkor O'quv Markazi</b>\n\n"
+        "🎓 <b>SAT Academy (1500+ Mo'ljallangan):</b>\n"
+        "• Ustozlar: Sarvar Nurmirzayev (SAT 1560) & Yodgor Ashiraliyev (SAT 1530).\n"
+        "• Digital SAT Math & Reading/Writing intensiv metodikasi.\n\n"
+        "🎯 <b>IELTS Expertise (7.5+ Band):</b>\n"
+        "• Ustozlar: Asliddin Ismoilov (IELTS 8.5) & Ulug'bek Sultonov (IELTS 8.0).\n"
+        "• Listening, Reading, Writing, Speaking 4 modul bo'yicha intensiv darslar.\n\n"
+        "📖 <b>CEFR Grammar (A1 - C1):</b>\n"
+        "• Ustoz: Davron Ubaydullayev (CEFR 68 ball).\n"
+        "• Grammatika poydevorini qurish va CEFR B2/C1 imtihoniga tayyorgarlik.\n\n"
+        "🎁 <i>1-dars va Darajani aniqlash testi to'liq <b>BEPUL</b>!</i>\n\n"
+        "Batafsil ko'rish uchun quyidagi tugmalardan birini bosing:"
     )
     await call.message.edit_text(
         text=text,
@@ -29,15 +35,15 @@ async def cb_detail_sat(call: CallbackQuery) -> None:
     await call.answer()
     text = (
         "🎓 <b>SAT Academy (1500+ Mo'ljallangan)</b>\n\n"
-        "• <b>Ustozlar:</b> Sarvar Nurmirzayev (SAT 1560) va Yodgor Ashiraliyev (SAT 1530).\n"
-        "• <b>Tarkib:</b> Digital SAT Math & Reading/Writing intensiv metodikasi.\n"
-        "• <b>Imkoniyatlar:</b> Zamonaviy kompyuter laboratoriyalarida real SAT Mock imtihonlari.\n"
-        "• <b>Dars vaqtlari:</b>\n"
-        "  🕒 08:00 - 10:00\n"
-        "  🕒 10:00 - 12:00\n"
-        "  🕒 13:00 - 15:00\n"
-        "  🕒 15:00 - 17:00\n\n"
-        "📝 Birinchi bepul darsga yozilish uchun pastdagi tugmani bosing!"
+        "• <b>Ustozlar:</b> Sarvar Nurmirzayev (SAT 1560) & Yodgor Ashiraliyev (SAT 1530).\n"
+        "• <b>Format:</b> Digital SAT Math (800) va EBRW intensiv tayyorgarlik.\n"
+        "• <b>Imkoniyatlar:</b> Real CD SAT laboratoriyasida haftalik Mock imtihonlari.\n\n"
+        "🕒 <b>Dars Vaqtlari (Dushanba - Shanba):</b>\n"
+        "  • 08:00 - 10:00\n"
+        "  • 10:00 - 12:00\n"
+        "  • 13:00 - 15:00\n"
+        "  • 15:00 - 17:00\n\n"
+        "📝 Birinchi bepul sinov darsiga yozilish uchun pastdagi tugmani bosing!"
     )
     await call.message.edit_text(text=text, reply_markup=get_courses_keyboard(), parse_mode="HTML")
 
@@ -47,15 +53,15 @@ async def cb_detail_ielts(call: CallbackQuery) -> None:
     await call.answer()
     text = (
         "🎯 <b>IELTS Expertise (7.5+ Band)</b>\n\n"
-        "• <b>Ustozlar:</b> Asliddin Ismoilov (IELTS 8.5) va Ulug'bek Sultonov (IELTS 8.0).\n"
-        "• <b>Tarkib:</b> Listening, Reading, Writing, Speaking intensiv mualliflik darslari.\n"
-        "• <b>Imkoniyatlar:</b> CD IELTS kompyuter laboratoriyasida haftalik Mock testlar.\n"
-        "• <b>Dars vaqtlari:</b>\n"
-        "  🕒 08:00 - 10:00\n"
-        "  🕒 10:00 - 12:00\n"
-        "  🕒 15:00 - 17:00\n"
-        "  🕒 17:00 - 19:00\n\n"
-        "📝 Birinchi bepul darsga yozilish uchun pastdagi tugmani bosing!"
+        "• <b>Ustozlar:</b> Asliddin Ismoilov (IELTS 8.5) & Ulug'bek Sultonov (IELTS 8.0).\n"
+        "• <b>Format:</b> Listening, Reading, Writing va Speaking bo'yicha mualliflik darslari.\n"
+        "• <b>Imkoniyatlar:</b> CD IELTS kompyuter stansiyalarida rasmiy mock testlar.\n\n"
+        "🕒 <b>Dars Vaqtlari (Dushanba - Shanba):</b>\n"
+        "  • 08:00 - 10:00\n"
+        "  • 10:00 - 12:00\n"
+        "  • 15:00 - 17:00\n"
+        "  • 17:00 - 19:00\n\n"
+        "📝 Birinchi bepul sinov darsiga yozilish uchun pastdagi tugmani bosing!"
     )
     await call.message.edit_text(text=text, reply_markup=get_courses_keyboard(), parse_mode="HTML")
 
@@ -65,13 +71,13 @@ async def cb_detail_cefr(call: CallbackQuery) -> None:
     await call.answer()
     text = (
         "📖 <b>CEFR Grammar (A1 - C1)</b>\n\n"
-        "• <b>Ustoz:</b> Ulug'bek Sultonov (CEFR 71 ball / C1 Daraja).\n"
-        "• <b>Tarkib:</b> Grammatika poydevorini qurish, so'z boyligi va CEFR imtihoniga tayyorgarlik.\n"
-        "• <b>Dars vaqtlari:</b>\n"
-        "  🕒 08:00 - 10:00\n"
-        "  🕒 13:00 - 15:00\n"
-        "  🕒 15:00 - 17:00\n"
-        "  🕒 17:00 - 19:00\n\n"
-        "📝 Birinchi bepul darsga yozilish uchun pastdagi tugmani bosing!"
+        "• <b>Ustoz:</b> Davron Ubaydullayev (CEFR 68 ball / C1 Daraja).\n"
+        "• <b>Format:</b> Mukammal grammatika, so'z boyligi va Milliy Sertifikatga tayyorgarlik.\n\n"
+        "🕒 <b>Dars Vaqtlari (Dushanba - Shanba):</b>\n"
+        "  • 08:00 - 10:00\n"
+        "  • 13:00 - 15:00\n"
+        "  • 15:00 - 17:00\n"
+        "  • 17:00 - 19:00\n\n"
+        "📝 Birinchi bepul sinov darsiga yozilish uchun pastdagi tugmani bosing!"
     )
     await call.message.edit_text(text=text, reply_markup=get_courses_keyboard(), parse_mode="HTML")

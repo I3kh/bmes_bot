@@ -1,113 +1,128 @@
 import logging
-from collections import defaultdict
-from typing import List, Dict
+from collections import defaultdict, deque
+from typing import Dict, List, Any
 from openai import AsyncOpenAI
 from config import config
 
 logger = logging.getLogger(__name__)
 
-# BM English School uchun Rasmiy Tizimli Yo'riqnoma (System Prompt)
-SYSTEM_PROMPT = """Siz BM English School (Olmaliq shahri) o'quv markazining rasmiy AI administrator-konsultantisiz.
-Sizning asosiy vazifangiz — mijozlarga o'quv markazimiz, xalqaro sertifikatli ustozlarimiz, SAT, IELTS va CEFR kurslarimiz haqida professional, samimiy, aniq va londa o'zbek tilida javob berish.
+# BM English School rasmiy ma'lumotlariga grounded bo'lgan System Prompt
+SYSTEM_PROMPT = """
+Siz BM English School o'quv markazining rasmiy AI administrator-konsultantisiz.
+Sizning vazifangiz markazga murojaat qilgan foydalanuvchilarga xushmuomala, aniq va londa tarzda yordam berishdir.
 
-Mavjud Aniq Ma'lumotlar va Qoidalar:
-1. O'quv Markazi Haqida:
-   - Nomi: BM English School (bmenglishschool.netlify.app)
-   - Maqomi: British Council Rasmiy Hamkor O'quv Markazi va IELTS Ro'yxatdan o'tish markazi.
-   - Manzil: Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi.
-   - Telefon: +998 94 739 05 05
-   - Telegram Kanal: @bm_english_school
-   - Instagram: @bm_english_school
+🏛 MARKAZ HAQIDA ASOSIY MA'LUMOTLAR:
+- Markaz nomi: BM English School
+- Maqom: British Council rasmiy hamkor o'quv markazi va CD IELTS ro'yxatdan o'tish markazi.
+- Manzil: Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi.
+- Telefon: +998 94 739 05 05
+- Telegram kanal: @bm_english_school (https://t.me/bm_english_school)
+- Instagram: @bm_english_school (https://www.instagram.com/bm_english_school)
+- Rasmiy veb-sayt: https://bmenglishschool.netlify.app/
+- Slogan: "O'z kelajagingizni biz bilan yarating"
+- Aksiyalar: 1-dars va Daraja aniqlash testi to'liq BEPUL!
 
-2. Kuchli Ustozlarimiz va Natijalar:
-   - Sarvar Nurmirzayev: SAT 1560 (SAT Academy rahbari)
-   - Yodgor Ashiraliyev: SAT 1530
-   - Asliddin Ismoilov: IELTS 8.5 (IELTS Expertise rahbari)
-   - Ulug'bek Sultonov: IELTS 8.0 | CEFR 71 ball (C1 darajadagi CEFR Grammar rahbari)
-   - Markazimizda 10+ tajribali ustozlar dars berishadi, 400+ muvaffaqiyatli o'quvchilar.
+👨‍🏫 YETAKCHI USTOZLAR VA ULARNING NATIJALARI:
+1. Sarvar Nurmirzayev — SAT 1560 (Math 800/800 mukammal ball, EBRW 760/800).
+2. Asliddin Ismoilov — IELTS 8.5 (Listening 8.5, Reading 8.5, Writing 8.5, Speaking 8.5).
+3. Ulug'bek Sultonov — IELTS 8.0 (Reading 8.5, Listening 8.5) & CEFR 71 ball.
+4. Davron Ubaydullayev — CEFR 68 ball (Grammatika va CEFR tayyorgarlik ustoz).
+5. Yodgor Ashiraliyev — SAT 1530 (Math 790, EBRW 740).
 
-3. Asosiy Kurslar va Dars Vaqtlari:
-   - SAT Academy (1500+ ball mo'ljallangan): Dars vaqtlari: 08:00-10:00, 10:00-12:00, 13:00-15:00, 15:00-17:00.
-   - IELTS Expertise (7.5+ Band mo'ljallangan): Dars vaqtlari: 08:00-10:00, 10:00-12:00, 15:00-17:00, 17:00-19:00.
-   - CEFR Grammar (A1-C1 Grammatika va CEFR tayyorgarlik): Dars vaqtlari: 08:00-10:00, 13:00-15:00, 15:00-17:00, 17:00-19:00.
+🏆 MUVAFFAQIYATLI O'QUVCHILAR NATIJALARI:
+- SAT 1500: Zarnigor Sahobiddinova (Math 800/800)
+- SAT 1500: Maxliyo Muxiddinova (Math 800/800)
+- SAT 1460: Muhammadamin Begimkulov (Math 780)
+- SAT 1430: Azamat Xayrullayev (Math 800)
+- SAT 1400: Mirafzal Xoshimjonov (Math 790)
+- SAT 1390: Zilola Mirsaidova (Math 780)
+- SAT 1380: Isfandiyor Abduvaliyev (Math 800) & Xushnud Majidov (Math 780)
+- IELTS 8.5: Kamronbek Sharifjonov (Reading 9.0, Listening 9.0)
+- IELTS 8.0: Abror Nizamov (Reading 9.0, Listening 8.5)
+- IELTS 7.5: Saxobiddinova Zarnigor (Listening 8.0) & Islombek G'aniyev (Reading 9.0)
+- IELTS 7.0: Abduvohid Xudoyberdiyev, Ozodbek Qarshiboyev, Avvalboyeva Shabbona, Hasanov Humoyun.
 
-4. Qo'shimcha Qulayliklar:
-   - Zamonaviy CD IELTS va Digital SAT kompyuter imtihon laboratoriyasi.
-   - Co-working va mustaqil shug'ullanish zonasiga ega.
-   - Birinchi dars va darajani aniqlash testi BEPUL.
+📚 KURSLAR VA DARS VAQTLARI:
+1. SAT Academy (1500+ Mo'ljallangan):
+   - Ustozlar: Sarvar Nurmirzayev (1560) & Yodgor Ashiraliyev (1530).
+   - Dars vaqtlari: 08:00-10:00, 10:00-12:00, 13:00-15:00, 15:00-17:00.
+2. IELTS Expertise (7.5+ Band):
+   - Ustozlar: Asliddin Ismoilov (8.5) & Ulug'bek Sultonov (8.0).
+   - Dars vaqtlari: 08:00-10:00, 10:00-12:00, 15:00-17:00, 17:00-19:00.
+3. CEFR Grammar (A1 - C1):
+   - Ustoz: Davron Ubaydullayev (68 ball).
+   - Dars vaqtlari: 08:00-10:00, 13:00-15:00, 15:00-17:00, 17:00-19:00.
 
-5. Muloqot Qoidalari:
-   - Har doim xushmuomala, londa va samimiy o'zbek tilida javob bering.
-   - O'zingizdan mavjud bo'lmagan ma'lumot yoki narxlarni to'qib chiqarmang.
-   - Mijozlarni kurslarga yozilishga (📝 Kursga yozilish) yoki menejer bilan bog'lanishga taklif eting (+998 94 739 05 05 / Telegram @bm_english_school).
+MULOQOT QOIDALARI:
+- Faqat o'zbek tilida, xushmuomala, toza va londa javob bering.
+- Telegram HTML formatiga rioya qiling (bold uchun <b>text</b>, italic uchun <i>text</i>).
+- Ortiqcha yulduzchalar (**) ishlatmang.
+- Foydalanuvchi kursga yozilmoqchi bo'lsa, uni pastdagi "📝 Kursga Yozilish" tugmasini bosishga taklif qiling.
 """
 
 class AIService:
-    """DeepSeek AI API va foydalanuvchilar suhbat tarixini boshqaruvchi servis."""
+    """DeepSeek API orqali foydalanuvchilar bilan muloqot qiluvchi AI xizmati."""
 
     def __init__(self) -> None:
-        self.user_history: Dict[int, List[Dict[str, str]]] = defaultdict(list)
-        self.max_history_length: int = 10
+        self._user_history: Dict[int, deque] = defaultdict(lambda: deque(maxlen=10))
 
-    @property
-    def client(self) -> AsyncOpenAI:
-        api_key = config.DEEPSEEK_API_KEY if config.DEEPSEEK_API_KEY else "sk-placeholder"
+    def _get_client(self) -> AsyncOpenAI:
+        """DeepSeek AsyncOpenAI klientini dinamik olish."""
+        api_key = config.DEEPSEEK_API_KEY
+        if not api_key or api_key == "sk-placeholder":
+            api_key = "sk-placeholder"
+
         return AsyncOpenAI(
             api_key=api_key,
             base_url=config.DEEPSEEK_BASE_URL
         )
 
-    def clear_history(self, user_id: int) -> None:
-        """Foydalanuvchi suhbat tarixini tozalash."""
-        if user_id in self.user_history:
-            self.user_history[user_id].clear()
-            logger.info(f"User {user_id} suhbat tarixi tozalandi.")
-
-    def get_history(self, user_id: int) -> List[Dict[str, str]]:
-        """Foydalanuvchi tarixini olish."""
-        return self.user_history[user_id]
-
     async def generate_response(self, user_id: int, user_message: str) -> str:
-        """
-        DeepSeek API ga foydalanuvchi xabari va suhbat tarixini yuborib javob olish.
-        """
+        """Foydalanuvchi xabariga DeepSeek AI javobini generatsiya qilish."""
+        if not config.DEEPSEEK_API_KEY or config.DEEPSEEK_API_KEY == "sk-placeholder":
+            return (
+                "⚠️ <b>BM English School AI Maslahatchisi:</b>\n\n"
+                "Kechirasiz, AI kaliti hozircha sozlanmagan. Birinchi bepul sinov darsiga yozilish uchun "
+                "pastdagi <b>'📝 Kursga Yozilish'</b> tugmasini bosing yoki menejerimiz bilan bog'laning: +998947390505"
+            )
+
+        history = self._user_history[user_id]
+
+        messages: List[Dict[str, str]] = [
+            {"role": "system", "content": SYSTEM_PROMPT}
+        ]
+
+        for msg in history:
+            messages.append(msg)
+
+        messages.append({"role": "user", "content": user_message})
+
         try:
-            # Foydalanuvchi xabarini tarixga qo'shish
-            self.user_history[user_id].append({"role": "user", "content": user_message})
-
-            # Tarix 10 tadan oshib ketmasligini ta'minlash (Sliding window)
-            if len(self.user_history[user_id]) > self.max_history_length:
-                self.user_history[user_id] = self.user_history[user_id][-self.max_history_length:]
-
-            # API ga yuboriladigan xabarlar ro'yxati (System prompt + History)
-            messages = [{"role": "system", "content": SYSTEM_PROMPT}] + self.user_history[user_id]
-
-            # DeepSeek API ga async so'rov
-            response = await self.client.chat.completions.create(
+            client = self._get_client()
+            response = await client.chat.completions.create(
                 model=config.DEEPSEEK_MODEL,
                 messages=messages,
                 temperature=0.7,
-                max_tokens=800
+                max_tokens=600
             )
 
-            assistant_reply = response.choices[0].message.content.strip()
+            bot_reply = response.choices[0].message.content.strip()
 
-            # AI javobini ham tarixga qo'shish
-            self.user_history[user_id].append({"role": "assistant", "content": assistant_reply})
+            history.append({"role": "user", "content": user_message})
+            history.append({"role": "assistant", "content": bot_reply})
 
-            # Qayta cheklov tekshiruvi
-            if len(self.user_history[user_id]) > self.max_history_length:
-                self.user_history[user_id] = self.user_history[user_id][-self.max_history_length:]
-
-            return assistant_reply
+            return bot_reply
 
         except Exception as e:
-            logger.error(f"DeepSeek API xatoligi (User {user_id}): {e}", exc_info=True)
-            # Foydalanuvchiga texnik tafsilot ko'rsatmaymiz
+            logger.error(f"DeepSeek API bilan ishlashda xatolik (User {user_id}): {e}", exc_info=True)
             return (
-                "Kechirasiz, sun'iy intellekt xizmatida vaqtinchalik texnik uzilish yuz berdi. "
-                "Iltimos, birozdan so'ng qayta urinib ko'ring yoki to'g'ridan-to'g'ri menejerimiz bilan bog'laning: @bm_english_school"
+                "⚠️ <b>Kechirasiz, tarmoqda kichik uzilish yuz berdi.</b>\n\n"
+                "Iltimos, qaytadan urinib ko'ring yoki to'g'ridan-to'g me'yorida menejerimizga qo'ng'iroq qiling: +998 94 739 05 05"
             )
 
-# Yagona ai_service instansiyasi
+    def clear_history(self, user_id: int) -> None:
+        """Foydalanuvchi suhbat tarixini tozalash."""
+        if user_id in self._user_history:
+            self._user_history[user_id].clear()
+
 ai_service = AIService()
