@@ -36,14 +36,23 @@ async def start_health_check_server() -> None:
     logger.info(f"Render server salomatlik moduli {port}-portda ishga tushdi.")
 
 async def setup_bot_commands(bot: Bot) -> None:
-    """Telegram bot buyruqlar menyusini (slash menyu) sozlash."""
+    """Telegram bot buyruqlar menyusini (slash menyu) kengaytirilgan bo'limlar bilan sozlash."""
     commands = [
         BotCommand(command="start", description="🏠 Bosh menyuni ochish"),
         BotCommand(command="menu", description="📋 Asosiy menyu tugmalari"),
-        BotCommand(command="help", description="ℹ️ Yordam bo'limi va ma'lumot")
+        BotCommand(command="kurslar", description="📚 SAT, IELTS & CEFR kurslarimiz"),
+        BotCommand(command="sat", description="🎓 SAT Academy (1560) batafsil"),
+        BotCommand(command="ielts", description="🎯 IELTS Expertise (8.5) batafsil"),
+        BotCommand(command="cefr", description="📖 CEFR Grammar (68 ball) batafsil"),
+        BotCommand(command="natijalar", description="🏆 Top Ustoz & O'quvchilar natijalari"),
+        BotCommand(command="ustozlar", description="👨‍🏫 Top Ustozlarimiz haqida"),
+        BotCommand(command="markaz", description="🏛 British Council & Markaz haqida"),
+        BotCommand(command="yozilish", description="📝 BEPUL sinov darsiga yozilish"),
+        BotCommand(command="ai", description="💬 AI Maslahatchiga savol berish"),
+        BotCommand(command="boglanish", description="📞 Telefon, Telegram & Manzil")
     ]
     await bot.set_my_commands(commands)
-    logger.info("Bot buyruqlar menyusi (slash commands) muvaffaqiyatli o'rnatildi.")
+    logger.info("Kengaytirilgan bot buyruqlar menyusi (12 ta bo'lim) muvaffaqiyatli o'rnatildi.")
 
 async def main() -> None:
     """Botni ishga tushirish funksiyasi."""
@@ -66,7 +75,7 @@ async def main() -> None:
     bot = Bot(token=config.BOT_TOKEN)
     dp = Dispatcher(storage=MemoryStorage())
 
-    # Buyruqlar menyusini (Slash /) o'rnatish
+    # Kengaytirilgan buyruqlar menyusini (Slash /) o'rnatish
     try:
         await setup_bot_commands(bot)
     except Exception as e:

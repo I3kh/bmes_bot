@@ -6,8 +6,11 @@ from aiogram.fsm.context import FSMContext
 from keyboards.inline import (
     get_main_menu_keyboard,
     get_back_to_menu_keyboard,
-    get_results_keyboard
+    get_results_keyboard,
+    get_courses_keyboard
 )
+from handlers.enroll import EnrollState
+from keyboards.inline import get_course_select_keyboard
 from services.ai_service import ai_service
 
 common_router = Router()
@@ -24,7 +27,7 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
         "✨ <i>'O'z kelajagingizni biz bilan yarating'</i>\n\n"
         "🏆 <b>British Council</b> rasmiy hamkor o'quv markazi\n"
         "⭐ <b>Top Ustozlar:</b> SAT 1560 | IELTS 8.5 | IELTS 8.0 | CEFR 68\n\n"
-        "🤖 Har safar matn yozib o'tirishingiz shart emas! Quyidagi tugmalardan birini bosib, kerakli bo'limga o'ting va <b>BEPUL sinov darsiga</b> yoziling:\n\n"
+        "🤖 Pastdagi <b>Menu /</b> tugmasini bosib barcha bo'limlarni ko'rishingiz yoki tugmalardan foydalanib <b>BEPUL sinov darsiga</b> yozilishingiz mumkin!\n\n"
         "👇 Kerakli bo'limni tanlang:"
     )
 
@@ -54,15 +57,120 @@ async def cmd_help(message: Message) -> None:
     """/help komandasi handleri."""
     help_text = (
         "ℹ️ <b>BM English School Bot Yordam Bo'limi</b>\n\n"
-        "📌 <b>Mavjud Imkoniyatlar:</b>\n"
-        "• <b>📚 Kurslarimiz:</b> SAT 1560, IELTS 8.5 va CEFR 68 ball kurslari.\n"
-        "• <b>🏆 Top Natijalar:</b> O'quvchilarimiz va ustozlarimizning rasmiy sertifikatlari.\n"
-        "• <b>👨‍🏫 Ustozlarimiz:</b> Xalqaro sertifikatli nufuzli pedagoglarimiz.\n"
-        "• <b>🏛 Markaz haqida:</b> British Council hamkorligi va kompyuter labaratoriyalari.\n"
-        "• <b>📝 Kursga yozilish:</b> 1-dars va daraja testi to'liq <b>BEPUL</b>!\n\n"
+        "📌 <b>Mavjud Buyruqlar (Slash /):</b>\n"
+        "• <code>/start</code> - Botni qayta ishga tushirish\n"
+        "• <code>/menu</code> - Bosh menyuni ko'rish\n"
+        "• <code>/kurslar</code> - SAT, IELTS va CEFR kurslarimiz\n"
+        "• <code>/sat</code> - SAT Academy (1560) batafsil\n"
+        "• <code>/ielts</code> - IELTS Expertise (8.5) batafsil\n"
+        "• <code>/cefr</code> - CEFR Grammar (68 ball) batafsil\n"
+        "• <code>/natijalar</code> - Top ustoz va o'quvchilar natijalari\n"
+        "• <code>/ustozlar</code> - Top ustozlarimiz ro'yxati\n"
+        "• <code>/markaz</code> - British Council & Markaz haqida\n"
+        "• <code>/yozilish</code> - Bepul sinov darsiga yozilish\n"
+        "• <code>/ai</code> - AI maslahatchiga savol berish\n"
+        "• <code>/boglanish</code> - Telefon, Telegram & Manzil\n\n"
         "👇 Quyidagi tugmani bosib bosh menyuga o'ting:"
     )
     await message.answer(help_text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML")
+
+@common_router.message(Command("ustozlar"))
+async def cmd_ustozlar(message: Message) -> None:
+    """/ustozlar slash buyrug'i handleri."""
+    text = (
+        "👨‍🏫 <b>BM English School Top Ustozlari</b>\n\n"
+        "🌟 <b>Sarvar Nurmirzayev — SAT 1560</b>\n"
+        "• Math: 800/800 (Mukammal ball)\n"
+        "• EBRW: 760/800\n"
+        "• Digital SAT Math & Reading/Writing bo'yicha ekspert.\n\n"
+        "🌟 <b>Asliddin Ismoilov — IELTS 8.5</b>\n"
+        "• Listening: 8.5 | Reading: 8.5\n"
+        "• Writing: 8.5 | Speaking: 8.5\n"
+        "• Mualliflik intensiv IELTS metodikasi asoschisi.\n\n"
+        "🌟 <b>Ulug'bek Sultonov — IELTS 8.0</b>\n"
+        "• Reading: 8.5 | Listening: 8.5\n"
+        "• 200 dan ortiq o'quvchilarni 7.0+ natijaga olib chiqqan.\n\n"
+        "🌟 <b>Davron Ubaydullayev — CEFR 68 ball</b>\n"
+        "• Grammatika va CEFR B2/C1 imtihonlariga tayyorlash mutaxassisi.\n\n"
+        "🌟 <b>Yodgor Ashiraliyev — SAT 1530</b>\n"
+        "• Math: 790/800 | EBRW: 740/800\n\n"
+        "🎁 <i>Birinchi sinov darsi va darajangizni aniqlash to'liq <b>BEPUL</b>!</i>"
+    )
+    await message.answer(text=text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML")
+
+@common_router.message(Command("natijalar"))
+async def cmd_natijalar(message: Message) -> None:
+    """/natijalar slash buyrug'i handleri."""
+    text = (
+        "🏆 <b>BM English School G'ururlari — Top Natijalar</b>\n\n"
+        "Biz shunchaki nazariya bermaymiz, balki real xalqaro sertifikat natijalarini taqdim etamiz!\n\n"
+        "📊 <b>Statistika:</b>\n"
+        "• 🎓 Eng yuqori SAT ball: <b>1560</b>\n"
+        "• 🎯 Eng yuqori IELTS ball: <b>8.5</b>\n"
+        "• 👨‍🎓 Muvaffaqiyatli o'quvchilar: <b>400+</b>\n"
+        "• 👨‍🏫 Tajribali ustozlar: <b>10+</b>\n\n"
+        "Quyidagi tugmalar orqali SAT yoki IELTS natijalarini alohida ko'rishingiz mumkin:"
+    )
+    await message.answer(text=text, reply_markup=get_results_keyboard(), parse_mode="HTML")
+
+@common_router.message(Command("markaz"))
+async def cmd_markaz(message: Message) -> None:
+    """/markaz slash buyrug'i handleri."""
+    text = (
+        "🏛 <b>BM English School Haqida</b>\n"
+        "✨ <i>'O'z kelajagingizni biz bilan yarating'</i>\n\n"
+        "🤝 <b>British Council Rasmiy Hamkor O'quv Markazi</b>\n"
+        "BM English School — Toshkent viloyatida xalqaro standartlarga to'liq javob beruvchi va rasmiy CD IELTS ro'yxatdan o'tish markazidir.\n\n"
+        "💻 <b>Infrastruktura va Atmosfera:</b>\n"
+        "• <b>CD IELTS & SAT Lab:</b> Zamonaviy monoblok kompyuter laboratoriyalari.\n"
+        "• <b>Co-Working Zone:</b> Darsdan tashqari erkin shug'ullanish va vazifalar bajarish hududi.\n"
+        "• <b>Interactive Speaking:</b> Erkin muloqot va debat klublari.\n\n"
+        "📍 <b>Manzil:</b> Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi\n"
+        "📞 <b>Tel:</b> +998 94 739 05 05\n"
+        '💬 <b>Telegram:</b> <a href="https://t.me/bm_english_school">@bm_english_school</a>\n'
+        '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>\n'
+        '🌐 <b>Veb-sayt:</b> <a href="https://bmenglishschool.netlify.app/">bmenglishschool.netlify.app</a>'
+    )
+    await message.answer(text=text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML", disable_web_page_preview=True)
+
+@common_router.message(Command("boglanish"))
+async def cmd_boglanish(message: Message) -> None:
+    """/boglanish slash buyrug'i handleri."""
+    text = (
+        "👨‍💼 <b>BM English School Bilan Bog'lanish</b>\n\n"
+        "📞 <b>Telefon:</b> +998 94 739 05 05\n"
+        '💬 <b>Telegram Kanal:</b> <a href="https://t.me/bm_english_school">@bm_english_school</a>\n'
+        '🌐 <b>Rasmiy Sayt:</b> <a href="https://bmenglishschool.netlify.app/">bmenglishschool.netlify.app</a>\n'
+        '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>\n'
+        "📍 <b>Manzil:</b> Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi\n"
+        "⏰ <b>Ish vaqti:</b> Dushanba - Shanba (08:00 - 19:00)"
+    )
+    await message.answer(text=text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML", disable_web_page_preview=True)
+
+@common_router.message(Command("yozilish"))
+async def cmd_yozilish(message: Message, state: FSMContext) -> None:
+    """/yozilish slash buyrug'i handleri."""
+    await state.set_state(EnrollState.name)
+    text = (
+        "📝 <b>BM English School Kursiga Yozilish</b>\n\n"
+        "1-bosqich (1/4): Iltimos, <b>ism va familiyangizni</b> kiriting:\n"
+        "<i>(Masalan: Anvar Alimov)</i>"
+    )
+    await message.answer(text=text, parse_mode="HTML")
+
+@common_router.message(Command("ai"))
+async def cmd_ai(message: Message) -> None:
+    """/ai slash buyrug'i handleri."""
+    text = (
+        "💬 <b>BM English School AI Maslahatchisi</b>\n\n"
+        "Sizni qiziqtirgan har qanday savolni yozib yuborishingiz mumkin:\n"
+        "• <i>'Sarvar ustozning SAT balli nechchiga teng?'</i>\n"
+        "• <i>'IELTS 8.5 olgan o'quvchilar kimlar?'</i>\n"
+        "• <i>'SAT Academy dars vaqtlari qanday?'</i>\n"
+        "• <i>'Markaz qayerda joylashgan?'</i>\n\n"
+        "👇 Savolingizni shunchaki yozib yuboring:"
+    )
+    await message.answer(text=text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML")
 
 @common_router.callback_query(F.data == "main_menu")
 async def cb_main_menu(call: CallbackQuery, state: FSMContext) -> None:
