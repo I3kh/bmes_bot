@@ -5,39 +5,39 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent
 env_path = BASE_DIR / ".env"
 
-def _load_env():
-    if env_path.exists():
-        load_dotenv(dotenv_path=env_path, override=True)
-    else:
-        load_dotenv(override=True)
-
-_load_env()
+# Agar .env fayli mavjud bo'lsa (lokal ishga tushirishda), uni yuklaymiz.
+# Serverda (Render/Heroku) esa os.environ dan bevosita o'qiydi.
+if env_path.exists():
+    load_dotenv(dotenv_path=env_path, override=True)
 
 class Config:
-    """Loyiha konfiguratsiya ob'ekti (dinamik o'qiladi)."""
+    """Loyiha konfiguratsiya ob'ekti."""
 
     @property
     def BOT_TOKEN(self) -> str:
-        _load_env()
-        return os.getenv("BOT_TOKEN", "").strip()
+        if env_path.exists():
+            load_dotenv(dotenv_path=env_path, override=True)
+        return os.environ.get("BOT_TOKEN", "").strip()
 
     @property
     def DEEPSEEK_API_KEY(self) -> str:
-        _load_env()
-        return os.getenv("DEEPSEEK_API_KEY", "").strip()
+        if env_path.exists():
+            load_dotenv(dotenv_path=env_path, override=True)
+        return os.environ.get("DEEPSEEK_API_KEY", "").strip()
 
     @property
     def DEEPSEEK_BASE_URL(self) -> str:
-        return os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").strip()
+        return os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").strip()
 
     @property
     def DEEPSEEK_MODEL(self) -> str:
-        return os.getenv("DEEPSEEK_MODEL", "deepseek-chat").strip()
+        return os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
 
     @property
     def ADMIN_ID(self) -> int:
-        _load_env()
-        val = os.getenv("ADMIN_ID", "0").strip()
+        if env_path.exists():
+            load_dotenv(dotenv_path=env_path, override=True)
+        val = os.environ.get("ADMIN_ID", "0").strip()
         try:
             return int(val)
         except ValueError:
@@ -56,6 +56,7 @@ class Config:
 
         if missing:
             print(f"[OGOHLANTIRISH] Quyidagi konfiguratsiya o'zgaruvchilari sozlanmagan: {', '.join(missing)}")
-            print("[MA'LUMOT] Iltimos, .env faylini yaratib, aniq qiymatlarni kiriting.")
+        else:
+            print("[MA'LUMOT] Barcha o'zgaruvchilar (BOT_TOKEN, DEEPSEEK_API_KEY, ADMIN_ID) muvaffaqiyatli yuklandi.")
 
 config = Config()
