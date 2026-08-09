@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: bm-telegram-bot
+    env: python
+    region: virginia
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    autoDeploy: true
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: ADMIN_ID
+        sync: false
