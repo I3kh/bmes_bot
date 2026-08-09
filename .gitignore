@@ -1,0 +1,8 @@
+# Maxfiy kalitlar fayli (GitHub ga chiqmaydi)
+.env
+
+# Python keshlari va muhitlari
+__pycache__/
+*.pyc
+venv/
+.venv/
