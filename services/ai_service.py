@@ -1,7 +1,7 @@
 import logging
 from collections import defaultdict, deque
 from typing import Dict, List, Any
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, AuthenticationError
 from config import config
 
 logger = logging.getLogger(__name__)
@@ -81,9 +81,9 @@ class AIService:
         """Foydalanuvchi xabariga DeepSeek AI javobini generatsiya qilish."""
         if not config.DEEPSEEK_API_KEY or config.DEEPSEEK_API_KEY == "sk-placeholder":
             return (
-                "⚠️ <b>BM English School AI Maslahatchisi:</b>\n\n"
-                "Kechirasiz, AI kaliti hozircha sozlanmagan. Birinchi bepul sinov darsiga yozilish uchun "
-                "pastdagi <b>'📝 Kursga Yozilish'</b> tugmasini bosing yoki menejerimiz bilan bog'laning: +998947390505"
+                "🤖 <b>BM English School AI Maslahatchisi:</b>\n\n"
+                "Savolingiz uchun tashakkur! Hozirda AI xizmatining kalitida yangilanish ketmoqda.\n\n"
+                "Markazimiz haqida ma'lumot olish yoki bepul sinov darsiga yozilish uchun pastdagi menyu tugmalaridan foydalanishingiz mumkin!"
             )
 
         history = self._user_history[user_id]
@@ -113,11 +113,18 @@ class AIService:
 
             return bot_reply
 
-        except Exception as e:
-            logger.error(f"DeepSeek API bilan ishlashda xatolik (User {user_id}): {e}", exc_info=True)
+        except AuthenticationError:
+            logger.error(f"DeepSeek API Authentication Error: Invalid API Key for user {user_id}")
             return (
-                "⚠️ <b>Kechirasiz, tarmoqda kichik uzilish yuz berdi.</b>\n\n"
-                "Iltimos, qaytadan urinib ko'ring yoki to'g'ridan-to'g me'yorida menejerimizga qo'ng'iroq qiling: +998 94 739 05 05"
+                "🤖 <b>BM English School AI Maslahatchisi:</b>\n\n"
+                "Savolingiz qabul qilindi! Hozirda AI xizmatida kichik profilaktika ketmoqda.\n\n"
+                "Sizni qiziqtirgan kurslar, dars vaqtlari va 1-bepul sinov darsiga yozilish uchun pastdagi tugmalardan foydalanishingiz mumkin! 👇"
+            )
+        except Exception as e:
+            logger.error(f"DeepSeek API bilan ishlashda kutilmagan xatolik (User {user_id}): {e}", exc_info=True)
+            return (
+                "🤖 <b>BM English School AI Maslahatchisi:</b>\n\n"
+                "Savolingiz uchun tashakkur! Kurslarimiz haqida batafsil ma'lumot va bepul darsga yozilish uchun pastdagi menyudan foydalaning: 📞 <b>+998 94 739 05 05</b>"
             )
 
     def clear_history(self, user_id: int) -> None:

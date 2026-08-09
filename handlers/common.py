@@ -24,12 +24,27 @@ async def cmd_start(message: Message, state: FSMContext) -> None:
         "✨ <i>'O'z kelajagingizni biz bilan yarating'</i>\n\n"
         "🏆 <b>British Council</b> rasmiy hamkor o'quv markazi\n"
         "⭐ <b>Top Ustozlar:</b> SAT 1560 | IELTS 8.5 | IELTS 8.0 | CEFR 68\n\n"
-        "🤖 Ushbu bot orqali kurslarimiz, dars jadvallari, ustozlarimiz va o'quvchilarimizning real natijalari bilan tanishishingiz hamda <b>BEPUL sinov darsiga</b> yozilishingiz mumkin!\n\n"
+        "🤖 Har safar matn yozib o'tirishingiz shart emas! Quyidagi tugmalardan birini bosib, kerakli bo'limga o'ting va <b>BEPUL sinov darsiga</b> yoziling:\n\n"
         "👇 Kerakli bo'limni tanlang:"
     )
 
     await message.answer(
         text=welcome_text,
+        reply_markup=get_main_menu_keyboard(),
+        parse_mode="HTML"
+    )
+
+@common_router.message(Command("menu"))
+async def cmd_menu(message: Message, state: FSMContext) -> None:
+    """/menu komandasi handleri — Bosh menyuni ochish."""
+    await state.clear()
+    menu_text = (
+        "🏠 <b>Bosh Menyu — BM English School</b>\n"
+        "✨ <i>'O'z kelajagingizni biz bilan yarating'</i>\n\n"
+        "Quyidagi tugmalardan birini bosing:"
+    )
+    await message.answer(
+        text=menu_text,
         reply_markup=get_main_menu_keyboard(),
         parse_mode="HTML"
     )
@@ -44,9 +59,8 @@ async def cmd_help(message: Message) -> None:
         "• <b>🏆 Top Natijalar:</b> O'quvchilarimiz va ustozlarimizning rasmiy sertifikatlari.\n"
         "• <b>👨‍🏫 Ustozlarimiz:</b> Xalqaro sertifikatli nufuzli pedagoglarimiz.\n"
         "• <b>🏛 Markaz haqida:</b> British Council hamkorligi va kompyuter labaratoriyalari.\n"
-        "• <b>📝 Kursga yozilish:</b> 1-dars va daraja testi to'liq <b>BEPUL</b>!\n"
-        "• <b>💬 AI Maslahatchi:</b> Har qanday savolingizga javob beruvchi sun'iy intellekt.\n\n"
-        "Savolingiz bo'lsa, shunchaki matn shaklida yozib yuborishingiz mumkin!"
+        "• <b>📝 Kursga yozilish:</b> 1-dars va daraja testi to'liq <b>BEPUL</b>!\n\n"
+        "👇 Quyidagi tugmani bosib bosh menyuga o'ting:"
     )
     await message.answer(help_text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML")
 
@@ -59,7 +73,7 @@ async def cb_main_menu(call: CallbackQuery, state: FSMContext) -> None:
     menu_text = (
         "🏠 <b>Bosh Menyu — BM English School</b>\n"
         "✨ <i>'O'z kelajagingizni biz bilan yarating'</i>\n\n"
-        "Quyidagi bo'limlardan birini tanlang yoki savolingizni yozib yuboring:"
+        "Quyidagi tugmalardan birini bosing:"
     )
 
     try:
@@ -224,12 +238,12 @@ async def cb_ai_consult(call: CallbackQuery) -> None:
     await call.answer()
     text = (
         "💬 <b>BM English School AI Maslahatchisi</b>\n\n"
-        "Men markazimizning rasmiy ma'lumotlari asosida javob beruvchi AI maslahatchiman. Sizni qiziqtirgan savolni matn shaklida yozib yuboring:\n\n"
+        "Sizni qiziqtirgan har qanday savolni yozib yuborishingiz mumkin. Yoki pastdagi tugmalarni bosib kerakli bo'limga o'ting:\n\n"
         "• <i>'Sarvar ustozning SAT balli nechchiga teng?'</i>\n"
         "• <i>'IELTS 8.5 olgan o'quvchilar kimlar?'</i>\n"
         "• <i>'SAT Academy dars vaqtlari qanday?'</i>\n"
         "• <i>'Markaz qayerda joylashgan?'</i>\n\n"
-        "👇 Savolingizni yozib yuboring:"
+        "👇 Savolingizni yozing yoki tugmalardan birini bosing:"
     )
     await call.message.edit_text(
         text=text,

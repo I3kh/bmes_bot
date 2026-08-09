@@ -3,6 +3,7 @@ import asyncio
 import logging
 import sys
 from aiogram import Bot, Dispatcher
+from aiogram.types import BotCommand
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiohttp import web
 
@@ -34,6 +35,16 @@ async def start_health_check_server() -> None:
     await site.start()
     logger.info(f"Render server salomatlik moduli {port}-portda ishga tushdi.")
 
+async def setup_bot_commands(bot: Bot) -> None:
+    """Telegram bot buyruqlar menyusini (slash menyu) sozlash."""
+    commands = [
+        BotCommand(command="start", description="🏠 Bosh menyuni ochish"),
+        BotCommand(command="menu", description="📋 Asosiy menyu tugmalari"),
+        BotCommand(command="help", description="ℹ️ Yordam bo'limi va ma'lumot")
+    ]
+    await bot.set_my_commands(commands)
+    logger.info("Bot buyruqlar menyusi (slash commands) muvaffaqiyatli o'rnatildi.")
+
 async def main() -> None:
     """Botni ishga tushirish funksiyasi."""
     logger.info("BM English School Telegram Bot ishga tushmoqda...")
@@ -54,6 +65,12 @@ async def main() -> None:
     # Bot va Dispatcher instansiyalarini yaratish
     bot = Bot(token=config.BOT_TOKEN)
     dp = Dispatcher(storage=MemoryStorage())
+
+    # Buyruqlar menyusini (Slash /) o'rnatish
+    try:
+        await setup_bot_commands(bot)
+    except Exception as e:
+        logger.warning(f"Bot buyruqlarini o'rnatishda ogohlantirish: {e}")
 
     # Asosiy routerni ulash
     dp.include_router(main_router)
