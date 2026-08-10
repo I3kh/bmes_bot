@@ -128,8 +128,7 @@ async def cmd_markaz(message: Message) -> None:
         "📍 <b>Manzil:</b> Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi\n"
         "📞 <b>Tel:</b> +998 94 739 05 05\n"
         '💬 <b>Telegram:</b> <a href="https://t.me/bm_english_school">@bm_english_school</a>\n'
-        '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>\n'
-        '🌐 <b>Veb-sayt:</b> <a href="https://bmes-roan.vercel.app/">bmes-roan.vercel.app</a>'
+        '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>'
     )
     await message.answer(text=text, reply_markup=get_back_to_menu_keyboard(), parse_mode="HTML", disable_web_page_preview=True)
 
@@ -140,7 +139,6 @@ async def cmd_boglanish(message: Message) -> None:
         "👨‍💼 <b>BM English School Bilan Bog'lanish</b>\n\n"
         "📞 <b>Telefon:</b> +998 94 739 05 05\n"
         '💬 <b>Telegram Kanal:</b> <a href="https://t.me/bm_english_school">@bm_english_school</a>\n'
-        '🌐 <b>Rasmiy Sayt:</b> <a href="https://bmes-roan.vercel.app/">bmes-roan.vercel.app</a>\n'
         '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>\n'
         "📍 <b>Manzil:</b> Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi\n"
         "⏰ <b>Ish vaqti:</b> Dushanba - Shanba (08:00 - 19:00)"
@@ -295,8 +293,7 @@ async def cb_about_center(call: CallbackQuery) -> None:
         "📍 <b>Manzil:</b> Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi\n"
         "📞 <b>Tel:</b> +998 94 739 05 05\n"
         '💬 <b>Telegram:</b> <a href="https://t.me/bm_english_school">@bm_english_school</a>\n'
-        '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>\n'
-        '🌐 <b>Veb-sayt:</b> <a href="https://bmes-roan.vercel.app/">bmes-roan.vercel.app</a>'
+        '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>'
     )
     await call.message.edit_text(
         text=text,
@@ -313,7 +310,6 @@ async def cb_contact_manager(call: CallbackQuery) -> None:
         "👨‍💼 <b>BM English School Bilan Bog'lanish</b>\n\n"
         "📞 <b>Telefon:</b> +998 94 739 05 05\n"
         '💬 <b>Telegram Kanal:</b> <a href="https://t.me/bm_english_school">@bm_english_school</a>\n'
-        '🌐 <b>Rasmiy Sayt:</b> <a href="https://bmes-roan.vercel.app/">bmes-roan.vercel.app</a>\n'
         '📷 <b>Instagram:</b> <a href="https://www.instagram.com/bm_english_school">bm_english_school</a>\n'
         "📍 <b>Manzil:</b> Toshkent viloyati, Olmaliq shahri, Kitve ko'chasi\n"
         "⏰ <b>Ish vaqti:</b> Dushanba - Shanba (08:00 - 19:00)"

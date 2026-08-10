@@ -16,9 +16,6 @@ def get_main_menu_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="📝 Kursga Yozilish (BEPUL 1-dars)", callback_data="start_enrollment")
             ],
             [
-                InlineKeyboardButton(text="🌐 Rasmiy Veb-Saytimiz", url="https://bmes-roan.vercel.app/")
-            ],
-            [
                 InlineKeyboardButton(text="💬 AI Maslahatchi", callback_data="ai_consult"),
                 InlineKeyboardButton(text="📞 Bog'lanish & Manzil", callback_data="contact_manager")
             ]
@@ -41,9 +38,6 @@ def get_courses_keyboard() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="📝 Ushbu Kursga Yozilish", callback_data="start_enrollment")
             ],
             [
-                InlineKeyboardButton(text="🌐 Rasmiy Veb-Sayt", url="https://bmes-roan.vercel.app/")
-            ],
-            [
                 InlineKeyboardButton(text="🔙 Bosh Menyuga Qaytish", callback_data="main_menu")
             ]
         ]
@@ -60,9 +54,6 @@ def get_results_keyboard() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="📝 Sinov Darsiga Yozilish", callback_data="start_enrollment")
-            ],
-            [
-                InlineKeyboardButton(text="🌐 Rasmiy Veb-Sayt", url="https://bmes-roan.vercel.app/")
             ],
             [
                 InlineKeyboardButton(text="🔙 Bosh Menyuga Qaytish", callback_data="main_menu")
@@ -116,8 +107,7 @@ def get_back_to_menu_keyboard() -> InlineKeyboardMarkup:
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="📝 Kursga Yozilish", callback_data="start_enrollment"),
-                InlineKeyboardButton(text="🌐 Veb-Sayt", url="https://bmes-roan.vercel.app/")
+                InlineKeyboardButton(text="📝 Kursga Yozilish", callback_data="start_enrollment")
             ],
             [
                 InlineKeyboardButton(text="🏠 Bosh Menyu", callback_data="main_menu")

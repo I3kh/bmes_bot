@@ -18,7 +18,6 @@ Sizning vazifangiz markazga murojaat qilgan foydalanuvchilarga xushmuomala, aniq
 - Telefon: +998 94 739 05 05
 - Telegram kanal: @bm_english_school (https://t.me/bm_english_school)
 - Instagram: @bm_english_school (https://www.instagram.com/bm_english_school)
-- Rasmiy veb-sayt: https://bmes-roan.vercel.app/
 - Slogan: "O'z kelajagingizni biz bilan yarating"
 - Aksiyalar: 1-dars va Daraja aniqlash testi to'liq BEPUL!
 
