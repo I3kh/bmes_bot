@@ -2,6 +2,7 @@ import os
 import asyncio
 import logging
 import sys
+import aiohttp
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiohttp import web
@@ -35,6 +36,44 @@ async def start_health_check_server() -> None:
     await site.start()
     logger.info(f"Render server salomatlik moduli {port}-portda ishga tushdi.")
 
+async def self_ping_loop() -> None:
+    """Render Free Service uyquga ketmasligi uchun har 4 daqiqada o'ziga avtomatik ping yuborish."""
+    url = os.getenv("RENDER_EXTERNAL_URL", "https://bmes-bot.onrender.com/")
+    if not url.endswith("/"):
+        url += "/"
+
+    logger.info(f"Avtomatik 24/7 Ping moduli faollashtirildi: {url}")
+    await asyncio.sleep(15)  # Server to'liq yonishi uchun 15 soniya kutish
+
+    async with aiohttp.ClientSession() as session:
+        while True:
+            try:
+                async with session.get(url, timeout=10) as resp:
+                    logger.info(f"24/7 Ping muvaffaqiyatli yuborildi: Status {resp.status}")
+            except Exception as e:
+                logger.warning(f"24/7 Ping ogohlantirish: {e}")
+            await asyncio.sleep(240)  # Har 4 daqiqada (240 soniya) avtomatik qaytariladi
+
+async def setup_bot_commands(bot: Bot) -> None:
+    """Telegram bot buyruqlar menyusini (slash menyu) kengaytirilgan bo'limlar bilan sozlash."""
+    from aiogram.types import BotCommand
+    commands = [
+        BotCommand(command="start", description="🏠 Bosh menyuni ochish"),
+        BotCommand(command="menu", description="📋 Asosiy menyu tugmalari"),
+        BotCommand(command="kurslar", description="📚 SAT, IELTS & CEFR kurslarimiz"),
+        BotCommand(command="sat", description="🎓 SAT Academy (1560) batafsil"),
+        BotCommand(command="ielts", description="🎯 IELTS Expertise (8.5) batafsil"),
+        BotCommand(command="cefr", description="📖 CEFR Grammar (68 ball) batafsil"),
+        BotCommand(command="natijalar", description="🏆 Top Ustoz & O'quvchilar natijalari"),
+        BotCommand(command="ustozlar", description="👨‍🏫 Top Ustozlarimiz haqida"),
+        BotCommand(command="markaz", description="🏛 British Council & Markaz haqida"),
+        BotCommand(command="yozilish", description="📝 BEPUL sinov darsiga yozilish"),
+        BotCommand(command="ai", description="💬 AI Maslahatchiga savol berish"),
+        BotCommand(command="boglanish", description="📞 Telefon, Telegram & Manzil")
+    ]
+    await bot.set_my_commands(commands)
+    logger.info("Kengaytirilgan bot buyruqlar menyusi (12 ta bo'lim) muvaffaqiyatli o'rnatildi.")
+
 async def main() -> None:
     """Botni ishga tushirish funksiyasi."""
     logger.info("BM English School Telegram Bot ishga tushmoqda...")
@@ -45,6 +84,9 @@ async def main() -> None:
     except Exception as e:
         logger.warning(f"Health check serverini yurgizishda ogohlantirish: {e}")
 
+    # Render uyquga ketmasligi uchun avtomatik ping vazifasini parallel yurgizish
+    asyncio.create_task(self_ping_loop())
+
     # Konfiguratsiyani tekshirish
     config.validate()
 
@@ -54,13 +96,18 @@ async def main() -> None:
     if not token or token.startswith("123456789:"):
         logger.critical("BOT_TOKEN sozlanmagan! Render Environment bo'limida BOT_TOKEN mavjud emas.")
         logger.info(f"Mavjud muhit o'zgaruvchilari kalitlari: {list(os.environ.keys())}")
-        # Container to'xtab qolmasligi va logni o'qiy olishimiz uchun kutiladi
         while True:
             await asyncio.sleep(3600)
 
     # Bot va Dispatcher instansiyalarini yaratish
     bot = Bot(token=token)
     dp = Dispatcher(storage=MemoryStorage())
+
+    # Buyruqlar menyusini o'rnatish
+    try:
+        await setup_bot_commands(bot)
+    except Exception as e:
+        logger.warning(f"Bot buyruqlarini o'rnatishda ogohlantirish: {e}")
 
     # Asosiy routerni ulash
     dp.include_router(main_router)
