@@ -44,7 +44,7 @@ async def setup_bot_commands(bot: Bot) -> None:
     logger.info("12 ta bo'limli bot buyruqlar menyusi o'rnatildi.")
 
 async def on_startup(bot: Bot) -> None:
-    """Bot ishga tushganda Telegram Webhook'ni o'rnatish."""
+    """Bot ishga tushganda Telegram Webhook'ni o'rnatish va faol saqlash."""
     render_url = os.getenv("RENDER_EXTERNAL_URL", "https://bmes-bot.onrender.com")
     if render_url.endswith("/"):
         render_url = render_url[:-1]
@@ -53,12 +53,7 @@ async def on_startup(bot: Bot) -> None:
     
     await setup_bot_commands(bot)
     await bot.set_webhook(webhook_url, drop_pending_updates=True)
-    logger.info(f"Telegram Webhook muvaffaqiyatli ulindi: {webhook_url}")
-
-async def on_shutdown(bot: Bot) -> None:
-    """Bot to'xtaganda Webhook'ni tozalash."""
-    await bot.delete_webhook()
-    logger.info("Telegram Webhook olib tashlandi.")
+    logger.info(f"Telegram Webhook 100% muvaffaqiyatli ulindi va saqlandi: {webhook_url}")
 
 def main() -> None:
     """Render Web Service uchun Webhook arxitekturasida ishga tushirish."""
@@ -75,7 +70,6 @@ def main() -> None:
     dp.include_router(main_router)
 
     dp.startup.register(on_startup)
-    dp.shutdown.register(on_shutdown)
 
     app = web.Application()
     app.router.add_get("/", handle_health_check)
