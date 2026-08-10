@@ -159,8 +159,9 @@ async def cmd_yozilish(message: Message, state: FSMContext) -> None:
     await message.answer(text=text, parse_mode="HTML")
 
 @common_router.message(Command("ai"))
-async def cmd_ai(message: Message) -> None:
+async def cmd_ai(message: Message, state: FSMContext) -> None:
     """/ai slash buyrug'i handleri."""
+    await state.set_state("AI_DIALOG_MODE")
     text = (
         "💬 <b>BM English School AI Maslahatchisi</b>\n\n"
         "Sizni qiziqtirgan har qanday savolni yozib yuborishingiz mumkin:\n"
@@ -341,9 +342,10 @@ async def cb_clear_chat_history(call: CallbackQuery) -> None:
     )
 
 @common_router.callback_query(F.data == "ai_consult")
-async def cb_ai_consult(call: CallbackQuery) -> None:
+async def cb_ai_consult(call: CallbackQuery, state: FSMContext) -> None:
     """AI maslahat olish bo'limi handleri."""
     await call.answer()
+    await state.set_state("AI_DIALOG_MODE")
     text = (
         "💬 <b>BM English School AI Maslahatchisi</b>\n\n"
         "Sizni qiziqtirgan har qanday savolni yozib yuborishingiz mumkin. Yoki pastdagi tugmalarni bosib kerakli bo'limga o'ting:\n\n"
